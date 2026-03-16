@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DemoWorld — Application Mobile</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ─── PAGE ─── */
+body {
+  background: #0D0D12;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* ─── DEVICE FRAME ─── */
+.device {
+  width: 390px;
+  height: 844px;
+  background: #0A0E1A;
+  border-radius: 52px;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.08),
+    0 0 0 10px #1A1A22,
+    0 0 0 12px rgba(255,255,255,0.05),
+    0 60px 120px rgba(0,0,0,0.8);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* ─── NOTCH ─── */
+.notch {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 126px; height: 34px;
+  background: #0A0E1A;
+  border-radius: 0 0 20px 20px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.notch-cam {
+  width: 12px; height: 12px;
+  background: #1E2030;
+  border-radius: 50%;
+  border: 1.5px solid #2A2D3E;
+}
+.notch-mic {
+  width: 42px; height: 6px;
+  background: #1E2030;
+  border-radius: 3px;
+}
+
+/* ─── STATUS BAR ─── */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 44px 28px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.7);
+  position: relative;
+  z-index: 10;
+}
+.status-icons { display: flex; gap: 5px; align-items: center; }
+
+/* ─── SCREEN CONTAINER ─── */
+.screen-wrap {
+  height: calc(844px - 80px);
+  overflow: hidden;
+  position: relative;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: none;
+  scroll-behavior: smooth;
+}
+.screen.active { display: block; }
+.screen::-webkit-scrollbar { display: none; }
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 80px;
+  background: rgba(12,14,26,0.97);
+  border-top: 1px solid rgba(200,168,75,0.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 8px 16px;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+  border-radius: 16px;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item.active { background: rgba(200,168,75,0.1); }
+.nav-icon { width: 22px; height: 22px; }
+.nav-label {
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.35);
+  transition: color 0.2s;
+}
+.nav-item.active .nav-label { color: #C8A84B; }
+
+/* ─── TYPOGRAPHY ─── */
+.serif { font-family: 'Cormorant Garamond', serif; }
+.t-gold { color: #C8A84B; }
+.t-muted { color: rgba(255,255,255,0.4); }
+.t-sub { color: rgba(255,255,255,0.6); }
+
+/* ════════════════════════════
+   SCREEN 1 — DASHBOARD
+════════════════════════════ */
+.dash-hero {
+  background: linear-gradient(160deg, #0F1829 0%, #0A0E1A 60%);
+  padding: 16px 22px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.dash-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,168,75,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-greeting {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(200,168,75,0.7);
+  margin-bottom: 4px;
+}
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: #F0E8D0;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+}
+.hero-dot { width: 5px; height: 5px; border-radius: 50%; background: #2EB89F; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* KPI row */
+.kpi-scroll {
+  display: flex;
+  gap: 10px;
+  padding: 16px 22px 4px;
+  overflow-x: auto;
+}
+.kpi-scroll::-webkit-scrollbar { display: none; }
+
+.kpi-pill {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(200,168,75,0.12);
+  border-radius: 16px;
+  padding: 12px 16px;
+  min-width: 110px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-pill::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent, #C8A84B);
+  opacity: 0.5;
+}
+.kpi-pill-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: #F0E8D0;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.kpi-pill-lbl { font-size: 10px; color: rgba(255,255,255,0.4); line-height: 1.3; }
+.kpi-pill-chg { font-size: 10px; margin-top: 5px; }
+.chg-up { color: #2EB89F; }
+.chg-dn { color: #D45C3A; }
+.chg-neu { color: rgba(255,255,255,0.3); }
+
+/* Country selector */
+.country-bar {
+  margin: 16px 22px 0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(200,168,75,0.18);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.country-bar-left { display: flex; align-items: center; gap: 10px; }
+.country-flag {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(200,168,75,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.country-bar-name { font-size: 14px; font-weight: 500; color: #F0E8D0; }
+.country-bar-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+.country-bar-arrow { color: rgba(200,168,75,0.5); font-size: 16px; }
+
+/* Chart block */
+.chart-block {
+  margin: 16px 22px 0;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(200,168,75,0.08);
+  border-radius: 20px;
+  padding: 16px;
+  overflow: hidden;
+}
+.chart-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.chart-block-title { font-size: 13px; font-weight: 500; color: #E0D8C8; }
+.chart-block-sub { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 2px; }
+.chart-badge-sm {
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+.badge-gold-sm { background: rgba(200,168,75,0.12); color: #C8A84B; }
+.badge-teal-sm { background: rgba(46,184,159,0.12); color: #2EB89F; }
+.badge-coral-sm { background: rgba(212,92,58,0.12); color: #E07055; }
+
+/* Mini legend */
+.mini-legend { display: flex; gap: 12px; margin-top: 10px; }
+.mini-leg { display: flex; align-items: center; gap: 4px; font-size: 10px; color: rgba(255,255,255,0.4); }
+.mini-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+/* Insight cards */
+.insight-strip { padding: 16px 22px 0; }
+.insight-strip-title {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(200,168,75,0.6);
+  margin-bottom: 10px;
+}
+.insight-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(200,168,75,0.08);
+  border-left: 2.5px solid var(--ic, #C8A84B);
+  border-radius: 0 14px 14px 0;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.insight-card-title { font-size: 12.5px; font-weight: 500; color: #E0D8C8; margin-bottom: 3px; }
+.insight-card-body { font-size: 11px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+
+.pb { padding-bottom: 20px; }
+
+/* ════════════════════════════
+   SCREEN 2 — COUNTRIES
+════════════════════════════ */
+.countries-header {
+  padding: 16px 22px 14px;
+  background: linear-gradient(180deg, #0F1829 0%, #0A0E1A 100%);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.countries-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #F0E8D0;
+  margin-bottom: 12px;
+}
+
+/* Search */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(200,168,75,0.15);
+  border-radius: 14px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+}
+.search-icon { opacity: 0.4; flex-shrink: 0; }
+.search-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: #E0D8C8;
+  width: 100%;
+}
+.search-input::placeholder { color: rgba(255,255,255,0.3); }
+
+/* Region filter pills */
+.region-scroll {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.region-scroll::-webkit-scrollbar { display: none; }
+.rpill {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  border: 1px solid rgba(200,168,75,0.15);
+  background: transparent;
+  color: rgba(255,255,255,0.4);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Outfit', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.rpill.active {
+  background: rgba(200,168,75,0.12);
+  border-color: rgba(200,168,75,0.4);
+  color: #C8A84B;
+}
+
+/* Country list */
+.country-list { padding: 10px 22px 0; }
+.region-group-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(200,168,75,0.5);
+  padding: 14px 0 6px;
+  border-bottom: 1px solid rgba(200,168,75,0.06);
+  margin-bottom: 4px;
+}
+
+.country-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  transition: background 0.15s;
+  border-radius: 10px;
+  padding-left: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.country-row:active { background: rgba(200,168,75,0.05); }
+.cfl {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: rgba(200,168,75,0.08);
+  border: 1px solid rgba(200,168,75,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.cr-name { font-size: 13.5px; font-weight: 500; color: #E0D8C8; }
+.cr-pop { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+.cr-right { margin-left: auto; text-align: right; }
+.cr-isf { font-size: 12px; font-weight: 500; color: #C8A84B; }
+.cr-trend { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 1px; }
+
+/* ════════════════════════════
+   SCREEN 3 — FORECASTS
+════════════════════════════ */
+.forecast-header {
+  padding: 16px 22px 20px;
+  background: linear-gradient(160deg, #0F1829 0%, #0A0E1A 70%);
+  position: relative;
+  overflow: hidden;
+}
+.forecast-header::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; right: -30px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  border: 1px solid rgba(200,168,75,0.08);
+  pointer-events: none;
+}
+.forecast-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #F0E8D0;
+  margin-bottom: 4px;
+}
+.forecast-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+/* Horizon selector */
+.horizon-row {
+  display: flex;
+  gap: 7px;
+  padding: 14px 22px 0;
+  overflow-x: auto;
+}
+.horizon-row::-webkit-scrollbar { display: none; }
+.hpill {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(200,168,75,0.15);
+  background: transparent;
+  color: rgba(255,255,255,0.4);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.hpill.active {
+  background: #C8A84B;
+  border-color: #C8A84B;
+  color: #0A0E1A;
+}
+
+/* Scenario cards */
+.scenario-row {
+  display: flex;
+  gap: 10px;
+  padding: 16px 22px 0;
+}
+.scenario-card {
+  flex: 1;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 14px 12px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.scenario-card.s-low { border-top: 2px solid rgba(212,92,58,0.4); }
+.scenario-card.s-med { border-top: 2px solid rgba(200,168,75,0.7); background: rgba(200,168,75,0.04); }
+.scenario-card.s-high { border-top: 2px solid rgba(46,184,159,0.4); }
+.sc-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+.sc-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.sc-val.low { color: #E07055; }
+.sc-val.med { color: #C8A84B; }
+.sc-val.high { color: #2EB89F; }
+.sc-sub { font-size: 9px; color: rgba(255,255,255,0.35); }
+
+/* Indicator grid */
+.indic-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 16px 22px 0;
+}
+.indic-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(200,168,75,0.08);
+  border-radius: 16px;
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.indic-label { font-size: 10px; color: rgba(255,255,255,0.4); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.indic-now {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #F0E8D0;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.indic-proj { font-size: 11px; color: rgba(255,255,255,0.4); }
+.indic-trend {
+  position: absolute;
+  bottom: 10px; right: 12px;
+  font-size: 18px;
+}
+
+/* Stat table */
+.stat-table-wrap {
+  margin: 16px 22px 0;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(200,168,75,0.08);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.stat-table-header {
+  display: flex;
+  padding: 10px 14px;
+  background: rgba(200,168,75,0.05);
+  border-bottom: 1px solid rgba(200,168,75,0.08);
+}
+.sth { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(200,168,75,0.6); font-weight: 500; }
+.sth:first-child { flex: 2; }
+.sth:not(:first-child) { flex: 1; text-align: right; }
+
+.stat-row {
+  display: flex;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-row.hl { background: rgba(200,168,75,0.04); }
+.std { font-size: 11px; color: rgba(255,255,255,0.55); }
+.std:first-child { flex: 2; color: rgba(255,255,255,0.75); font-weight: 500; }
+.std:not(:first-child) { flex: 1; text-align: right; }
+.std .up-v { color: #2EB89F; }
+.std .dn-v { color: #D45C3A; }
+
+/* ════════════════════════════
+   SCREEN 4 — ALERTS
+════════════════════════════ */
+.alerts-header {
+  padding: 16px 22px 20px;
+  background: linear-gradient(160deg, #140D0D 0%, #0A0E1A 70%);
+}
+.alerts-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #F0E8D0;
+  margin-bottom: 4px;
+}
+.alerts-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+/* Alert severity filter */
+.severity-row {
+  display: flex;
+  gap: 7px;
+  padding: 0 22px 16px;
+  overflow-x: auto;
+}
+.severity-row::-webkit-scrollbar { display: none; }
+.sevpill {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.sevpill.sev-all { border-color: rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); }
+.sevpill.sev-all.active { background: rgba(255,255,255,0.08); color: #E0D8C8; }
+.sevpill.sev-crit { border-color: rgba(212,92,58,0.3); color: rgba(212,92,58,0.6); }
+.sevpill.sev-crit.active { background: rgba(212,92,58,0.12); color: #E07055; border-color: rgba(212,92,58,0.5); }
+.sevpill.sev-warn { border-color: rgba(200,168,75,0.3); color: rgba(200,168,75,0.6); }
+.sevpill.sev-warn.active { background: rgba(200,168,75,0.1); color: #C8A84B; border-color: rgba(200,168,75,0.5); }
+.sevpill.sev-info { border-color: rgba(46,184,159,0.3); color: rgba(46,184,159,0.6); }
+.sevpill.sev-info.active { background: rgba(46,184,159,0.1); color: #2EB89F; border-color: rgba(46,184,159,0.5); }
+
+/* Alert cards */
+.alert-list { padding: 0 22px; }
+.alert-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.alert-card:active { transform: scale(0.98); }
+.alert-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 3px;
+  background: var(--ac, #C8A84B);
+}
+.alert-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.alert-title { font-size: 13px; font-weight: 500; color: #E0D8C8; flex: 1; padding-right: 8px; line-height: 1.4; }
+.alert-badge {
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ab-crit { background: rgba(212,92,58,0.15); color: #E07055; border: 1px solid rgba(212,92,58,0.25); }
+.ab-warn { background: rgba(200,168,75,0.12); color: #C8A84B; border: 1px solid rgba(200,168,75,0.2); }
+.ab-info { background: rgba(46,184,159,0.12); color: #2EB89F; border: 1px solid rgba(46,184,159,0.2); }
+.alert-body { font-size: 11.5px; color: rgba(255,255,255,0.45); line-height: 1.55; margin-bottom: 10px; }
+.alert-meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.alert-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.35);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.alert-time { font-size: 10px; color: rgba(255,255,255,0.25); margin-left: auto; }
+
+/* Quick stats band */
+.quick-band {
+  margin: 0 22px 16px;
+  background: rgba(200,168,75,0.04);
+  border: 1px solid rgba(200,168,75,0.1);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+}
+.qb-item { text-align: center; }
+.qb-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: #C8A84B;
+}
+.qb-lbl { font-size: 9px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+.qb-div { width: 1px; background: rgba(200,168,75,0.15); }
+
+/* Progress bar indicator */
+.prog-bar-wrap { margin: 4px 0 0; }
+.prog-bar-bg { height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.prog-bar-fill { height: 100%; border-radius: 2px; background: var(--pc, #C8A84B); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.screen.active > * { animation: slideUp 0.35s ease both; }
+.screen.active > *:nth-child(2) { animation-delay: 0.05s; }
+.screen.active > *:nth-child(3) { animation-delay: 0.10s; }
+.screen.active > *:nth-child(4) { animation-delay: 0.15s; }
+.screen.active > *:nth-child(5) { animation-delay: 0.20s; }
+.screen.active > *:nth-child(6) { animation-delay: 0.25s; }
+
+canvas { width: 100% !important; }
+</style>
+</head>
+<body>
+
+<div class="device">
+
+  <!-- NOTCH -->
+  <div class="notch">
+    <div class="notch-mic"></div>
+    <div class="notch-cam"></div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="4" width="3" height="7" rx="1" fill="rgba(255,255,255,0.5)"/><rect x="4.5" y="2.5" width="3" height="8.5" rx="1" fill="rgba(255,255,255,0.7)"/><rect x="9" y="0.5" width="3" height="10.5" rx="1" fill="white"/><rect x="14" y="3" width="2" height="5" rx="0.5" stroke="white" stroke-width="0.8" fill="none"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="white" opacity="0.9"><path d="M8 2.5C10.6 2.5 13 3.6 14.7 5.4L16 4.1C13.9 1.9 11 0.5 8 0.5C5 0.5 2.1 1.9 0 4.1L1.3 5.4C3 3.6 5.4 2.5 8 2.5Z"/><path d="M8 5.5C9.8 5.5 11.4 6.2 12.6 7.4L13.9 6.1C12.3 4.5 10.3 3.5 8 3.5C5.7 3.5 3.7 4.5 2.1 6.1L3.4 7.4C4.6 6.2 6.2 5.5 8 5.5Z"/><circle cx="8" cy="10" r="1.5"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3.5" stroke="white" stroke-opacity="0.35"/><rect x="2" y="2" width="16" height="8" rx="2" fill="white"/><path d="M23 4v4a2 2 0 000-4z" fill="white" opacity="0.4"/></svg>
+    </div>
+  </div>
+
+  <!-- SCREEN WRAPPER -->
+  <div class="screen-wrap">
+
+    <!-- ══════ SCREEN 1: DASHBOARD ══════ -->
+    <div class="screen active" id="s-dash">
+
+      <div class="dash-hero">
+        <div class="hero-greeting">Observatoire démographique</div>
+        <div class="hero-title">Tableau de<br>bord mondial</div>
+        <div class="hero-meta">
+          <div class="hero-dot"></div>
+          <span>Données ONU WPP 2024 · 237 pays</span>
+        </div>
+      </div>
+
+      <!-- KPI PILLS -->
+      <div class="kpi-scroll">
+        <div class="kpi-pill" style="--accent:#C8A84B">
+          <div class="kpi-pill-val">8,2 Md</div>
+          <div class="kpi-pill-lbl">Population mondiale 2024</div>
+          <div class="kpi-pill-chg chg-up">↑ +34% vs 2000</div>
+        </div>
+        <div class="kpi-pill" style="--accent:#D45C3A">
+          <div class="kpi-pill-val">2,25</div>
+          <div class="kpi-pill-lbl">ISF mondial (enf./femme)</div>
+          <div class="kpi-pill-chg chg-dn">↓ Baisse depuis 1990</div>
+        </div>
+        <div class="kpi-pill" style="--accent:#2EB89F">
+          <div class="kpi-pill-val">73,3</div>
+          <div class="kpi-pill-lbl">Espérance de vie (ans)</div>
+          <div class="kpi-pill-chg chg-up">↑ +8,4 ans depuis 1995</div>
+        </div>
+        <div class="kpi-pill" style="--accent:#7B6FD4">
+          <div class="kpi-pill-val">10,3%</div>
+          <div class="kpi-pill-lbl">Part des 65+ ans</div>
+          <div class="kpi-pill-chg chg-up">↑ 16,4% en 2050</div>
+        </div>
+        <div class="kpi-pill" style="--accent:#C8A84B">
+          <div class="kpi-pill-val">57%</div>
+          <div class="kpi-pill-lbl">Taux d'urbanisation</div>
+          <div class="kpi-pill-chg chg-up">↑ 68% en 2050</div>
+        </div>
+      </div>
+
+      <!-- COUNTRY SELECTOR -->
+      <div class="country-bar" onclick="goTo('s-countries')">
+        <div class="country-bar-left">
+          <div class="country-flag">🌍</div>
+          <div>
+            <div class="country-bar-name">Monde (Global)</div>
+            <div class="country-bar-sub">Changer de pays →</div>
+          </div>
+        </div>
+        <div class="country-bar-arrow">›</div>
+      </div>
+
+      <!-- POP CHART -->
+      <div class="chart-block">
+        <div class="chart-block-header">
+          <div>
+            <div class="chart-block-title">Projection population 2024–2100</div>
+            <div class="chart-block-sub">Scénario médian ONU — fourchettes</div>
+          </div>
+          <span class="chart-badge-sm badge-gold-sm">WPP 2024</span>
+        </div>
+        <canvas id="m-pop" height="140"></canvas>
+        <div class="mini-legend">
+          <div class="mini-leg"><div class="mini-dot" style="background:#C8A84B"></div>Médian</div>
+          <div class="mini-leg"><div class="mini-dot" style="background:rgba(200,168,75,0.3)"></div>Fourchette</div>
+        </div>
+      </div>
+
+      <!-- FECONDITE + AGING -->
+      <div style="display:flex;gap:10px;padding:16px 22px 0;">
+        <div class="chart-block" style="flex:1;margin:0;padding:12px;">
+          <div class="chart-block-title" style="font-size:11px;margin-bottom:10px;">ISF mondial</div>
+          <canvas id="m-isf" height="90"></canvas>
+        </div>
+        <div class="chart-block" style="flex:1;margin:0;padding:12px;">
+          <div class="chart-block-title" style="font-size:11px;margin-bottom:10px;">65+ ans (%)</div>
+          <canvas id="m-aging" height="90"></canvas>
+        </div>
+      </div>
+
+      <!-- INSIGHTS -->
+      <div class="insight-strip">
+        <div class="insight-strip-title">Signaux stratégiques</div>
+        <div class="insight-card" style="--ic:#C8A84B">
+          <div class="insight-card-title">Pic démographique vers 2084</div>
+          <div class="insight-card-body">La population mondiale atteindra ~10,3 Md avant de décroître. Première fois dans l'histoire humaine.</div>
+        </div>
+        <div class="insight-card" style="--ic:#2EB89F">
+          <div class="insight-card-title">Afrique : +50% de la croissance mondiale</div>
+          <div class="insight-card-body">L'Afrique subsaharienne concentrera la moitié de la croissance planétaire entre 2025 et 2100.</div>
+        </div>
+        <div class="insight-card" style="--ic:#D45C3A">
+          <div class="insight-card-title">Chine : −786 millions d'ici 2100</div>
+          <div class="insight-card-body">Le plus grand déclin absolu jamais projeté. Retour aux niveaux des années 1950.</div>
+        </div>
+      </div>
+
+      <div class="pb"></div>
+    </div>
+
+    <!-- ══════ SCREEN 2: COUNTRIES ══════ -->
+    <div class="screen" id="s-countries">
+
+      <div class="countries-header">
+        <div class="countries-title serif">Pays & territoires</div>
+        <div class="search-bar">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="rgba(255,255,255,0.5)" stroke-width="1.3"/><path d="M10.5 10.5L14 14" stroke="rgba(255,255,255,0.5)" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <input class="search-input" placeholder="Rechercher un pays..." id="country-search" oninput="filterCountries(this.value)">
+        </div>
+        <div class="region-scroll">
+          <button class="rpill active" onclick="setRegion('all',this)">Tous</button>
+          <button class="rpill" onclick="setRegion('africa',this)">Afrique</button>
+          <button class="rpill" onclick="setRegion('asia',this)">Asie</button>
+          <button class="rpill" onclick="setRegion('europe',this)">Europe</button>
+          <button class="rpill" onclick="setRegion('americas',this)">Amériques</button>
+          <button class="rpill" onclick="setRegion('mideast',this)">M.-Orient</button>
+        </div>
+      </div>
+
+      <div class="country-list" id="country-list-wrap">
+        <!-- populated by JS -->
+      </div>
+      <div class="pb"></div>
+    </div>
+
+    <!-- ══════ SCREEN 3: FORECASTS ══════ -->
+    <div class="screen" id="s-forecast">
+
+      <div class="forecast-header">
+        <div class="forecast-title">Prévisions &<br>projections</div>
+        <div class="forecast-sub">ONU WPP 2024 · Scénarios 2030–2100</div>
+      </div>
+
+      <!-- Horizon pills -->
+      <div class="horizon-row">
+        <button class="hpill active" onclick="setHorizon(2030,this)">2030</button>
+        <button class="hpill" onclick="setHorizon(2040,this)">2040</button>
+        <button class="hpill" onclick="setHorizon(2050,this)">2050</button>
+        <button class="hpill" onclick="setHorizon(2075,this)">2075</button>
+        <button class="hpill" onclick="setHorizon(2100,this)">2100</button>
+      </div>
+
+      <!-- Scenario cards -->
+      <div class="scenario-row">
+        <div class="scenario-card s-low">
+          <div class="sc-label">Faible</div>
+          <div class="sc-val low" id="sc-low">8,5 Md</div>
+          <div class="sc-sub">Fécondité basse</div>
+        </div>
+        <div class="scenario-card s-med">
+          <div class="sc-label">Médian</div>
+          <div class="sc-val med" id="sc-med">8,5 Md</div>
+          <div class="sc-sub">Référence ONU</div>
+        </div>
+        <div class="scenario-card s-high">
+          <div class="sc-label">Élevé</div>
+          <div class="sc-val high" id="sc-high">8,9 Md</div>
+          <div class="sc-sub">Fécondité haute</div>
+        </div>
+      </div>
+
+      <!-- Big chart -->
+      <div class="chart-block" style="margin:16px 22px 0;">
+        <div class="chart-block-header">
+          <div>
+            <div class="chart-block-title">Évolution 2024–2100</div>
+            <div class="chart-block-sub">Tous scénarios confondus</div>
+          </div>
+          <span class="chart-badge-sm badge-gold-sm">Mondial</span>
+        </div>
+        <canvas id="m-proj" height="140"></canvas>
+      </div>
+
+      <!-- Indicator mini-grid -->
+      <div class="indic-grid">
+        <div class="indic-card">
+          <div class="indic-label">ISF mondial</div>
+          <div class="indic-now" id="fc-isf">2,18</div>
+          <div class="indic-proj">En 2100 : 1,80</div>
+          <div class="indic-trend">↓</div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar-bg"><div class="prog-bar-fill" style="--pc:#D45C3A;width:60%" id="fc-isf-bar"></div></div>
+          </div>
+        </div>
+        <div class="indic-card">
+          <div class="indic-label">Espérance de vie</div>
+          <div class="indic-now" id="fc-life">74,5</div>
+          <div class="indic-proj">En 2100 : 83 ans</div>
+          <div class="indic-trend">↑</div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar-bg"><div class="prog-bar-fill" style="--pc:#2EB89F;width:72%" id="fc-life-bar"></div></div>
+          </div>
+        </div>
+        <div class="indic-card">
+          <div class="indic-label">Part 65+</div>
+          <div class="indic-now" id="fc-aging">11,8%</div>
+          <div class="indic-proj">En 2100 : 24%</div>
+          <div class="indic-trend">↑</div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar-bg"><div class="prog-bar-fill" style="--pc:#7B6FD4;width:35%" id="fc-aging-bar"></div></div>
+          </div>
+        </div>
+        <div class="indic-card">
+          <div class="indic-label">Urbanisation</div>
+          <div class="indic-now" id="fc-urban">60%</div>
+          <div class="indic-proj">En 2100 : 82%</div>
+          <div class="indic-trend">↑</div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar-bg"><div class="prog-bar-fill" style="--pc:#C8A84B;width:60%" id="fc-urban-bar"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat table -->
+      <div class="stat-table-wrap" style="margin:16px 22px 20px;">
+        <div class="stat-table-header">
+          <div class="sth">Indicateur</div>
+          <div class="sth">2024</div>
+          <div class="sth" id="th-y1">2030</div>
+          <div class="sth" id="th-y2">2100</div>
+        </div>
+        <div class="stat-row hl"><div class="std">Population</div><div class="std">8,2 Md</div><div class="std" id="tr-pop-a">8,5 Md</div><div class="std"><span class="up-v" id="tr-pop-b">10,2 Md</span></div></div>
+        <div class="stat-row"><div class="std">ISF</div><div class="std">2,25</div><div class="std" id="tr-isf-a">2,18</div><div class="std"><span class="dn-v" id="tr-isf-b">1,80</span></div></div>
+        <div class="stat-row"><div class="std">Esp. vie</div><div class="std">73,3</div><div class="std" id="tr-life-a">74,5</div><div class="std"><span class="up-v" id="tr-life-b">83</span></div></div>
+        <div class="stat-row"><div class="std">65+ (%)</div><div class="std">10,3%</div><div class="std" id="tr-aging-a">11,8%</div><div class="std"><span class="up-v" id="tr-aging-b">24%</span></div></div>
+        <div class="stat-row"><div class="std">Urbain</div><div class="std">57%</div><div class="std" id="tr-urban-a">60%</div><div class="std"><span class="up-v" id="tr-urban-b">82%</span></div></div>
+      </div>
+
+    </div>
+
+    <!-- ══════ SCREEN 4: ALERTS ══════ -->
+    <div class="screen" id="s-alerts">
+
+      <div class="alerts-header">
+        <div class="alerts-title">Signaux &<br>alertes</div>
+        <div class="alerts-sub">Analyse stratégique pour décideurs · UNFPA · PNUD</div>
+      </div>
+
+      <!-- Quick band -->
+      <div class="quick-band">
+        <div class="qb-item">
+          <div class="qb-val">12</div>
+          <div class="qb-lbl">Alertes actives</div>
+        </div>
+        <div class="qb-div"></div>
+        <div class="qb-item">
+          <div class="qb-val">4</div>
+          <div class="qb-lbl">Critiques</div>
+        </div>
+        <div class="qb-div"></div>
+        <div class="qb-item">
+          <div class="qb-val">5</div>
+          <div class="qb-lbl">Avertissements</div>
+        </div>
+        <div class="qb-div"></div>
+        <div class="qb-item">
+          <div class="qb-val">3</div>
+          <div class="qb-lbl">Infos</div>
+        </div>
+      </div>
+
+      <!-- Severity filter -->
+      <div class="severity-row">
+        <button class="sevpill sev-all active" onclick="setSev('all',this)">Toutes</button>
+        <button class="sevpill sev-crit" onclick="setSev('crit',this)">Critiques</button>
+        <button class="sevpill sev-warn" onclick="setSev('warn',this)">Avertissements</button>
+        <button class="sevpill sev-info" onclick="setSev('info',this)">Informations</button>
+      </div>
+
+      <!-- Alert cards -->
+      <div class="alert-list" id="alert-list">
+        <!-- populated by JS -->
+      </div>
+      <div class="pb"></div>
+    </div>
+
+  </div><!-- /screen-wrap -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" onclick="goTo('s-dash')" id="nav-dash">
+      <svg class="nav-icon" viewBox="0 0 22 22" fill="none">
+        <rect x="2" y="2" width="8" height="8" rx="2" stroke="#C8A84B" stroke-width="1.3"/>
+        <rect x="12" y="2" width="8" height="8" rx="2" stroke="rgba(255,255,255,0.3)" stroke-width="1.3"/>
+        <rect x="2" y="12" width="8" height="8" rx="2" stroke="rgba(255,255,255,0.3)" stroke-width="1.3"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" stroke="rgba(255,255,255,0.3)" stroke-width="1.3"/>
+      </svg>
+      <span class="nav-label">Tableau</span>
+    </div>
+    <div class="nav-item" onclick="goTo('s-countries')" id="nav-countries">
+      <svg class="nav-icon" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="8.5" stroke="rgba(255,255,255,0.3)" stroke-width="1.3"/>
+        <path d="M11 2.5C8 6 7 8.5 7 11s1 5 4 8.5" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M11 2.5C14 6 15 8.5 15 11s-1 5-4 8.5" stroke="rgba(255,255,255,0.3)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M2.5 11h17M3.5 7h15M3.5 15h15" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      </svg>
+      <span class="nav-label">Pays</span>
+    </div>
+    <div class="nav-item" onclick="goTo('s-forecast')" id="nav-forecast">
+      <svg class="nav-icon" viewBox="0 0 22 22" fill="none">
+        <path d="M3 16l4-5 4 3 4-7 4 4" stroke="rgba(255,255,255,0.3)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3 19h16" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      </svg>
+      <span class="nav-label">Prévisions</span>
+    </div>
+    <div class="nav-item" onclick="goTo('s-alerts')" id="nav-alerts">
+      <svg class="nav-icon" viewBox="0 0 22 22" fill="none">
+        <path d="M11 3L3 17h16L11 3z" stroke="rgba(255,255,255,0.3)" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M11 10v3" stroke="rgba(255,255,255,0.3)" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="11" cy="15" r="0.8" fill="rgba(255,255,255,0.3)"/>
+      </svg>
+      <span class="nav-label">Alertes</span>
+    </div>
+  </nav>
+
+</div><!-- /device -->
+
+<script>
+/* ══════════════════════════
+   NAVIGATION
+══════════════════════════ */
+const screens = { 'nav-dash':'s-dash','nav-countries':'s-countries','nav-forecast':'s-forecast','nav-alerts':'s-alerts' };
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    // reset icons
+    n.querySelectorAll('rect,circle,path').forEach(el => {
+      el.setAttribute('stroke', 'rgba(255,255,255,0.3)');
+      if(el.tagName==='circle' && el.hasAttribute('r') && el.getAttribute('r')==='0.8') el.setAttribute('fill','rgba(255,255,255,0.3)');
+    });
+    n.querySelector('.nav-label').style.color = '';
+  });
+  document.getElementById(screenId).classList.add('active');
+  const navId = Object.keys(screens).find(k=>screens[k]===screenId);
+  if(navId){
+    const nav = document.getElementById(navId);
+    nav.classList.add('active');
+    nav.querySelectorAll('rect,circle,path').forEach(el=>{
+      el.setAttribute('stroke','#C8A84B');
+      if(el.tagName==='circle' && el.hasAttribute('r') && el.getAttribute('r')==='0.8') el.setAttribute('fill','#C8A84B');
+    });
+    nav.querySelector('.nav-label').style.color='#C8A84B';
+  }
+}
+
+/* ══════════════════════════
+   CHART CONFIG
+══════════════════════════ */
+const tc = '#C8A84B', tg = '#2EB89F', tr = '#D45C3A';
+const textC = 'rgba(255,255,255,0.35)', gridC = 'rgba(255,255,255,0.05)';
+const baseFont = {family:'Outfit',size:9};
+const baseOpts = {
+  responsive:true,
+  animation:{duration:500},
+  plugins:{legend:{display:false},tooltip:{
+    backgroundColor:'rgba(10,14,26,0.95)',
+    titleColor:'#F0E8D0',bodyColor:'rgba(255,255,255,0.5)',
+    borderColor:'rgba(200,168,75,0.2)',borderWidth:1,padding:8,cornerRadius:8
+  }},
+  scales:{
+    x:{ticks:{color:textC,font:baseFont},grid:{color:gridC,drawBorder:false}},
+    y:{ticks:{color:textC,font:baseFont},grid:{color:gridC,drawBorder:false},border:{dash:[3,3]}}
+  }
+};
+
+/* ── Dashboard charts ── */
+new Chart(document.getElementById('m-pop'),{
+  type:'line',
+  data:{
+    labels:[2024,2030,2040,2050,2060,2075,2084,2100],
+    datasets:[
+      {data:[8.2,8.5,9.0,9.7,10.0,10.2,10.3,10.2],borderColor:tc,borderWidth:2,pointRadius:3,pointBackgroundColor:tc,fill:false,tension:.4},
+      {data:[8.5,8.9,9.5,10.4,10.7,10.9,10.9,10.9],borderColor:'rgba(200,168,75,0.2)',borderWidth:1,pointRadius:0,fill:false,tension:.4},
+      {data:[7.9,8.1,8.4,8.7,8.8,8.5,8.4,8.1],borderColor:'rgba(200,168,75,0.12)',borderWidth:1,pointRadius:0,fill:false,tension:.4},
+    ]
+  },
+  options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{...JSON.parse(JSON.stringify(baseOpts.scales)),y:{...JSON.parse(JSON.stringify(baseOpts.scales.y)),min:7,ticks:{...baseFont,color:textC,callback:v=>v+'Md'}}}}
+});
+
+new Chart(document.getElementById('m-isf'),{
+  type:'line',
+  data:{
+    labels:[1990,2000,2010,2024,2050,2100],
+    datasets:[
+      {data:[3.3,2.8,2.56,2.25,2.07,1.8],borderColor:tr,borderWidth:1.8,pointRadius:2,fill:true,backgroundColor:'rgba(212,92,58,0.08)',tension:.4},
+      {data:[2.1,2.1,2.1,2.1,2.1,2.1],borderColor:'rgba(255,255,255,0.12)',borderWidth:1,borderDash:[3,3],pointRadius:0,fill:false}
+    ]
+  },
+  options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{...JSON.parse(JSON.stringify(baseOpts.scales)),y:{...JSON.parse(JSON.stringify(baseOpts.scales.y)),min:1.5,ticks:{...baseFont,color:textC}}}}
+});
+
+new Chart(document.getElementById('m-aging'),{
+  type:'line',
+  data:{
+    labels:[1990,2000,2010,2024,2050,2100],
+    datasets:[{data:[6.2,7,7.9,10.3,16.4,24],borderColor:'#7B6FD4',borderWidth:1.8,pointRadius:2,fill:true,backgroundColor:'rgba(123,111,212,0.08)',tension:.4}]
+  },
+  options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{...JSON.parse(JSON.stringify(baseOpts.scales)),y:{...JSON.parse(JSON.stringify(baseOpts.scales.y)),min:0,ticks:{...baseFont,color:textC,callback:v=>v+'%'}}}}
+});
+
+/* ── Forecast chart ── */
+const projChart = new Chart(document.getElementById('m-proj'),{
+  type:'line',
+  data:{
+    labels:[2024,2030,2040,2050,2060,2075,2084,2100],
+    datasets:[
+      {label:'Élevé',data:[8.2,8.9,9.5,10.4,10.7,10.9,10.9,10.9],borderColor:'rgba(46,184,159,0.5)',borderWidth:1.2,pointRadius:0,fill:false,tension:.4},
+      {label:'Médian',data:[8.2,8.5,9.0,9.7,10.0,10.2,10.3,10.2],borderColor:tc,borderWidth:2.5,pointRadius:4,pointBackgroundColor:tc,fill:false,tension:.4},
+      {label:'Faible',data:[8.2,8.1,8.4,8.7,8.8,8.5,8.4,8.1],borderColor:'rgba(212,92,58,0.4)',borderWidth:1.2,pointRadius:0,fill:false,tension:.4},
+    ]
+  },
+  options:{...JSON.parse(JSON.stringify(baseOpts)),scales:{...JSON.parse(JSON.stringify(baseOpts.scales)),y:{...JSON.parse(JSON.stringify(baseOpts.scales.y)),min:7,ticks:{...baseFont,color:textC,callback:v=>v+'Md'}}}}
+});
+
+/* ══════════════════════════
+   FORECAST HORIZON
+══════════════════════════ */
+const horizons = {
+  2030:{low:'8,1 Md',med:'8,5 Md',high:'8,9 Md',isf:'2,18',isfBar:58,life:'74,5',lifeBar:72,aging:'11,8%',agingBar:33,urban:'60%',urbanBar:60,popA:'8,5 Md',popB:'10,2 Md',isfA:'2,18',isfB:'1,80',lifeA:'74,5',lifeB:'83',agingA:'11,8%',agingB:'24%',urbanA:'60%',urbanB:'82%'},
+  2040:{low:'8,4 Md',med:'9,0 Md',high:'9,5 Md',isf:'2,10',isfBar:52,life:'76,0',lifeBar:78,aging:'14%',agingBar:42,urban:'64%',urbanBar:64,popA:'9,0 Md',popB:'10,2 Md',isfA:'2,10',isfB:'1,80',lifeA:'76,0',lifeB:'83',agingA:'14%',agingB:'24%',urbanA:'64%',urbanB:'82%'},
+  2050:{low:'8,7 Md',med:'9,7 Md',high:'10,4 Md',isf:'2,07',isfBar:48,life:'77,0',lifeBar:82,aging:'16,4%',agingBar:50,urban:'68%',urbanBar:68,popA:'9,7 Md',popB:'10,2 Md',isfA:'2,07',isfB:'1,80',lifeA:'77,0',lifeB:'83',agingA:'16,4%',agingB:'24%',urbanA:'68%',urbanB:'82%'},
+  2075:{low:'8,5 Md',med:'10,2 Md',high:'10,9 Md',isf:'1,90',isfBar:38,life:'80,0',lifeBar:90,aging:'21%',agingBar:65,urban:'76%',urbanBar:76,popA:'10,2 Md',popB:'10,2 Md',isfA:'1,90',isfB:'1,80',lifeA:'80,0',lifeB:'83',agingA:'21%',agingB:'24%',urbanA:'76%',urbanB:'82%'},
+  2100:{low:'8,1 Md',med:'10,2 Md',high:'10,9 Md',isf:'1,80',isfBar:30,life:'83,0',lifeBar:100,aging:'24%',agingBar:80,urban:'82%',urbanBar:82,popA:'10,2 Md',popB:'10,2 Md',isfA:'1,80',isfB:'1,80',lifeA:'83,0',lifeB:'83',agingA:'24%',agingB:'24%',urbanA:'82%',urbanB:'82%'}
+};
+
+function setHorizon(yr, btn) {
+  document.querySelectorAll('.hpill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  const h = horizons[yr];
+  document.getElementById('sc-low').textContent = h.low;
+  document.getElementById('sc-med').textContent = h.med;
+  document.getElementById('sc-high').textContent = h.high;
+  document.getElementById('fc-isf').textContent = h.isf;
+  document.getElementById('fc-isf-bar').style.width = h.isfBar+'%';
+  document.getElementById('fc-life').textContent = h.life;
+  document.getElementById('fc-life-bar').style.width = h.lifeBar+'%';
+  document.getElementById('fc-aging').textContent = h.aging;
+  document.getElementById('fc-aging-bar').style.width = h.agingBar+'%';
+  document.getElementById('fc-urban').textContent = h.urban;
+  document.getElementById('fc-urban-bar').style.width = h.urbanBar+'%';
+  document.getElementById('th-y1').textContent = yr;
+  document.getElementById('tr-pop-a').textContent = h.popA;
+  document.getElementById('tr-isf-a').textContent = h.isfA;
+  document.getElementById('tr-life-a').textContent = h.lifeA;
+  document.getElementById('tr-aging-a').textContent = h.agingA;
+  document.getElementById('tr-urban-a').textContent = h.urbanA;
+}
+
+/* ══════════════════════════
+   COUNTRIES LIST
+══════════════════════════ */
+const countryData = [
+  {name:'Nigeria',flag:'🇳🇬',pop:'229 M',isf:'5,1',trend:'↑ Croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Éthiopie',flag:'🇪🇹',pop:'132 M',isf:'4,2',trend:'↑ Croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'RD Congo',flag:'🇨🇩',pop:'108 M',isf:'6,0',trend:'↑ Forte croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Kenya',flag:'🇰🇪',pop:'56 M',isf:'3,4',trend:'↑ Croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Ghana',flag:'🇬🇭',pop:'35 M',isf:'3,9',trend:'↑ Croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Bénin',flag:'🇧🇯',pop:'13,7 M',isf:'4,8',trend:'↑ Croissance rapide',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Sénégal',flag:'🇸🇳',pop:'18,3 M',isf:'4,4',trend:'↑ Croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Cameroun',flag:'🇨🇲',pop:'30 M',isf:'4,6',trend:'↑ Croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Niger',flag:'🇳🇪',pop:'28 M',isf:'7,0',trend:'↑ Très forte',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Mali',flag:'🇲🇱',pop:'24 M',isf:'5,9',trend:'↑ Forte croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Côte d\'Ivoire',flag:'🇨🇮',pop:'28 M',isf:'4,7',trend:'↑ Croissance',region:'africa',type:'Afrique subsaharienne'},
+  {name:'Égypte',flag:'🇪🇬',pop:'111 M',isf:'2,9',trend:'↑ Modérée',region:'africa',type:'Afrique du Nord'},
+  {name:'Algérie',flag:'🇩🇿',pop:'47 M',isf:'2,8',trend:'→ Ralentissement',region:'africa',type:'Afrique du Nord'},
+  {name:'Maroc',flag:'🇲🇦',pop:'38 M',isf:'2,3',trend:'→ Stabilisation',region:'africa',type:'Afrique du Nord'},
+  {name:'Inde',flag:'🇮🇳',pop:'1 450 M',isf:'2,0',trend:'↑ Pic ~2064',region:'asia',type:'Asie du Sud'},
+  {name:'Pakistan',flag:'🇵🇰',pop:'247 M',isf:'3,4',trend:'↑ Croissance',region:'asia',type:'Asie du Sud'},
+  {name:'Bangladesh',flag:'🇧🇩',pop:'175 M',isf:'2,0',trend:'→ Ralentissement',region:'asia',type:'Asie du Sud'},
+  {name:'Chine',flag:'🇨🇳',pop:'1 408 M',isf:'1,05',trend:'↓ Déclin',region:'asia',type:'Asie de l\'Est'},
+  {name:'Indonésie',flag:'🇮🇩',pop:'280 M',isf:'2,2',trend:'→ Stabilisation',region:'asia',type:'Asie Pacifique'},
+  {name:'Philippines',flag:'🇵🇭',pop:'118 M',isf:'2,7',trend:'↑ Modérée',region:'asia',type:'Asie Pacifique'},
+  {name:'Japon',flag:'🇯🇵',pop:'123,5 M',isf:'1,20',trend:'↓ Déclin rapide',region:'asia',type:'Asie de l\'Est'},
+  {name:'Corée du Sud',flag:'🇰🇷',pop:'51,6 M',isf:'0,72',trend:'↓ Déclin sévère',region:'asia',type:'Asie de l\'Est'},
+  {name:'Turquie',flag:'🇹🇷',pop:'86 M',isf:'1,9',trend:'→ Ralentissement',region:'mideast',type:'Moyen-Orient'},
+  {name:'Iran',flag:'🇮🇷',pop:'91 M',isf:'1,7',trend:'→ Déclin à venir',region:'mideast',type:'Moyen-Orient'},
+  {name:'Irak',flag:'🇮🇶',pop:'45 M',isf:'3,2',trend:'↑ Croissance',region:'mideast',type:'Moyen-Orient'},
+  {name:'Arabie Saoudite',flag:'🇸🇦',pop:'37 M',isf:'2,4',trend:'→ Modérée',region:'mideast',type:'Moyen-Orient'},
+  {name:'Russie',flag:'🇷🇺',pop:'143 M',isf:'1,4',trend:'↓ Déclin',region:'europe',type:'Europe'},
+  {name:'Allemagne',flag:'🇩🇪',pop:'84,7 M',isf:'1,35',trend:'↓ Déclin sans migration',region:'europe',type:'Europe'},
+  {name:'France',flag:'🇫🇷',pop:'68,4 M',isf:'1,68',trend:'→ Stable (migration)',region:'europe',type:'Europe'},
+  {name:'Royaume-Uni',flag:'🇬🇧',pop:'68,5 M',isf:'1,56',trend:'→ Stable (migration)',region:'europe',type:'Europe'},
+  {name:'Italie',flag:'🇮🇹',pop:'59,5 M',isf:'1,24',trend:'↓ Déclin',region:'europe',type:'Europe'},
+  {name:'Espagne',flag:'🇪🇸',pop:'48,6 M',isf:'1,16',trend:'↓ Déclin',region:'europe',type:'Europe'},
+  {name:'Suède',flag:'🇸🇪',pop:'10,6 M',isf:'1,62',trend:'→ Stable',region:'europe',type:'Europe'},
+  {name:'États-Unis',flag:'🇺🇸',pop:'342 M',isf:'1,62',trend:'↑ Migration +',region:'americas',type:'Amériques du Nord'},
+  {name:'Brésil',flag:'🇧🇷',pop:'216 M',isf:'1,65',trend:'→ Pic 2040',region:'americas',type:'Amériques du Sud'},
+  {name:'Mexique',flag:'🇲🇽',pop:'131 M',isf:'1,82',trend:'→ Ralentissement',region:'americas',type:'Amériques du Nord'},
+  {name:'Colombie',flag:'🇨🇴',pop:'53 M',isf:'1,70',trend:'→ Transition',region:'americas',type:'Amériques du Sud'},
+  {name:'Argentine',flag:'🇦🇷',pop:'47 M',isf:'1,92',trend:'→ Stable',region:'americas',type:'Amériques du Sud'},
+  {name:'Canada',flag:'🇨🇦',pop:'39 M',isf:'1,44',trend:'↑ Migration +',region:'americas',type:'Amériques du Nord'},
+  {name:'Haïti',flag:'🇭🇹',pop:'12 M',isf:'2,6',trend:'↑ Croissance',region:'americas',type:'Caraïbes'},
+];
+
+let currentRegion = 'all';
+let currentSearch = '';
+
+function renderCountryList() {
+  const wrap = document.getElementById('country-list-wrap');
+  const filtered = countryData.filter(c =>
+    (currentRegion === 'all' || c.region === currentRegion) &&
+    c.name.toLowerCase().includes(currentSearch.toLowerCase())
+  );
+  // group by type
+  const groups = {};
+  filtered.forEach(c => {
+    if(!groups[c.type]) groups[c.type] = [];
+    groups[c.type].push(c);
+  });
+  wrap.innerHTML = Object.entries(groups).map(([grp, items]) => `
+    <div class="region-group-label">${grp}</div>
+    ${items.map(c => `
+      <div class="country-row">
+        <div class="cfl">${c.flag}</div>
+        <div>
+          <div class="cr-name">${c.name}</div>
+          <div class="cr-pop">${c.pop}</div>
+        </div>
+        <div class="cr-right">
+          <div class="cr-isf">${c.isf}</div>
+          <div class="cr-trend">${c.trend}</div>
+        </div>
+      </div>`).join('')}
+  `).join('');
+}
+
+function setRegion(r, btn) {
+  document.querySelectorAll('.rpill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  currentRegion = r;
+  renderCountryList();
+}
+
+function filterCountries(val) {
+  currentSearch = val;
+  renderCountryList();
+}
+
+/* ══════════════════════════
+   ALERTS
+══════════════════════════ */
+const alerts = [
+  {sev:'crit',color:'#D45C3A',badge:'ab-crit',badgeText:'Critique',title:'Effondrement de la fécondité en Asie de l\'Est',body:'La Corée du Sud (ISF 0,72) et le Japon (1,20) sont en état de crise démographique structurelle. Sans réforme profonde, perte de 40-60% de leur population d\'ici 2100.',tags:['Corée du Sud','Japon','Asie'],time:'Mis à jour: Juil. 2024'},
+  {sev:'crit',color:'#D45C3A',badge:'ab-crit',badgeText:'Critique',title:'Surpopulation et pression sur ressources en Afrique subsaharienne',body:'Le Niger, le Mali et la RDC maintiennent des ISF supérieurs à 5. La croissance démographique dépasse la croissance économique et agricole.',tags:['Niger','RDC','Sahel'],time:'Mis à jour: Juil. 2024'},
+  {sev:'crit',color:'#D45C3A',badge:'ab-crit',badgeText:'Critique',title:'Déclin démographique de la Chine — impact géopolitique',body:'La Chine a commencé son déclin en 2022. La baisse de la main-d\'œuvre menace la croissance économique et le financement des retraites.',tags:['Chine','Géopolitique'],time:'Mis à jour: Juil. 2024'},
+  {sev:'crit',color:'#D45C3A',badge:'ab-crit',badgeText:'Critique',title:'Retraites en crise en Europe du Sud',body:'Italie (ISF 1,24), Espagne (1,16), Grèce (1,30) : le ratio actifs/retraités s\'effondre. Les systèmes de retraite par répartition sont en danger.',tags:['Italie','Espagne','Europe'],time:'Mis à jour: Juil. 2024'},
+  {sev:'warn',color:'#C8A84B',badge:'ab-warn',badgeText:'Avertissement',title:'Vieillissement accéléré en France et en Allemagne',body:'1 Européen sur 4 aura plus de 65 ans en 2030. La Silver Economy et la dépendance vont devenir le premier poste de dépenses publiques.',tags:['France','Allemagne','Europe'],time:'Mis à jour: Juil. 2024'},
+  {sev:'warn',color:'#C8A84B',badge:'ab-warn',badgeText:'Avertissement',title:'Urbanisation incontrôlée en Afrique de l\'Ouest',body:'Lagos, Abidjan, Dakar et Accra pourraient doubler de population d\'ici 2040. Infrastructure, logement et services publics sous pression extrême.',tags:['Lagos','Abidjan','Urbanisation'],time:'Mis à jour: Juil. 2024'},
+  {sev:'warn',color:'#C8A84B',badge:'ab-warn',badgeText:'Avertissement',title:'Dividende démographique africain : fenêtre 2025–2040',body:"L'Afrique subsaharienne entre dans sa fenêtre de dividende démographique. Sans investissement massif dans l'éducation et l'emploi, cette opportunité sera perdue.",tags:['Afrique','Dividende','Jeunesse'],time:'Mis à jour: Juil. 2024'},
+  {sev:'warn',color:'#C8A84B',badge:'ab-warn',badgeText:'Avertissement',title:'Migrations climatiques : 200 M de déplacés d\'ici 2050',body:'Les projections de la Banque Mondiale estiment 216 millions de migrants climatiques internes d\'ici 2050. Six régions particulièrement exposées.',tags:['Migrations','Climat','2050'],time:'Mis à jour: Juil. 2024'},
+  {sev:'warn',color:'#C8A84B',badge:'ab-warn',badgeText:'Avertissement',title:'Transition démographique incomplète au Pakistan et en Afghanistan',body:'ISF encore supérieur à 3,4 au Pakistan malgré des progrès. La croissance démographique reste un frein au développement.',tags:['Pakistan','Afghanistan'],time:'Mis à jour: Juil. 2024'},
+  {sev:'info',color:'#2EB89F',badge:'ab-info',badgeText:'Information',title:'Pic démographique mondial prévu vers 2084',body:'Pour la première fois de l\'histoire, la croissance de la population mondiale devrait plafonner et décliner légèrement. Un tournant civilisationnel.',tags:['Mondial','Projection'],time:'Mis à jour: Juil. 2024'},
+  {sev:'info',color:'#2EB89F',badge:'ab-info',badgeText:'Information',title:'Espérance de vie mondiale atteint 73,3 ans en 2024',body:'Progrès remarquable : +8,4 ans depuis 1995. L\'Afrique subsaharienne a gagné +14 ans depuis 1990, grâce aux programmes de santé UNFPA et OMS.',tags:['Santé','Longévité'],time:'Mis à jour: Juil. 2024'},
+  {sev:'info',color:'#2EB89F',badge:'ab-info',badgeText:'Information',title:'L\'Inde est désormais le pays le plus peuplé',body:'L\'Inde a dépassé la Chine en 2023 et restera le pays le plus peuplé jusqu\'en 2100 selon les projections médianes de l\'ONU.',tags:['Inde','Chine','Record'],time:'Mis à jour: Juil. 2024'},
+];
+
+let currentSev = 'all';
+
+function renderAlerts() {
+  const list = document.getElementById('alert-list');
+  const filtered = alerts.filter(a => currentSev === 'all' || a.sev === currentSev);
+  list.innerHTML = filtered.map(a => `
+    <div class="alert-card" style="--ac:${a.color}">
+      <div class="alert-top">
+        <div class="alert-title">${a.title}</div>
+        <span class="alert-badge ${a.badge}">${a.badgeText}</span>
+      </div>
+      <div class="alert-body">${a.body}</div>
+      <div class="alert-meta">
+        ${a.tags.map(t=>`<span class="alert-tag">${t}</span>`).join('')}
+        <span class="alert-time">${a.time}</span>
+      </div>
+    </div>`).join('');
+}
+
+function setSev(s, btn) {
+  document.querySelectorAll('.sevpill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  currentSev = s;
+  renderAlerts();
+}
+
+/* ══════════════════════════
+   INIT
+══════════════════════════ */
+renderCountryList();
+renderAlerts();
+</script>
+</body>
+</html>
